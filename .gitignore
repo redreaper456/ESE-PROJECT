@@ -1,0 +1,20 @@
+venv/
+media/
+*.pyc
+# MySQL / Local Database files
+*.sql
+*.mysql
+.my.cnf
+
+# SQLite (Commonly used as a local fallback)
+db.sqlite3
+db.sqlite3-journal
+
+# NoSQL (Local data folders)
+/data/db/
+*.mongo
+dump/
+
+# Environment secrets (Crucial for DB credentials)
+.env
+local_settings.py

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>Dashboard</h2>
+        <p class="text-muted">Welcome to CHRIST University Student Management System</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Total Students -->
+    <div class="col-md-3 mb-4">
+        <div class="card card-custom h-100 border-primary border-2 border-start">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Students</h6>
+                        <h3 class="fw-bold text-primary">{{ total_students }}</h3>
+                    </div>
+                    <div class="text-primary bg-light rounded p-3">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Achievements -->
+    <div class="col-md-3 mb-4">
+        <div class="card card-custom h-100 border-info border-2 border-start">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Achievements</h6>
+                        <h3 class="fw-bold text-info">{{ total_achievements }}</h3>
+                    </div>
+                    <div class="text-info bg-light rounded p-3">
+                        <i class="fas fa-trophy fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approved -->
+    <div class="col-md-3 mb-4">
+        <div class="card card-custom h-100 border-success border-2 border-start">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Approved</h6>
+                        <h3 class="fw-bold text-success">{{ approved_achievements }}</h3>
+                    </div>
+                    <div class="text-success bg-light rounded p-3">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending/Rejected -->
+    <div class="col-md-3 mb-4">
+        <div class="card card-custom h-100 border-warning border-2 border-start">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Pending</h6>
+                        <h3 class="fw-bold text-warning">{{ pending_achievements }}</h3>
+                        <small class="text-danger">Rejected: {{ rejected_achievements }}</small>
+                    </div>
+                    <div class="text-warning bg-light rounded p-3">
+                        <i class="fas fa-hourglass-half fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if pending_achievements_list %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-custom">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-clipboard-check me-2 text-warning"></i> Pending Approvals</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Achievement</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for achievement in pending_achievements_list %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ms-2">
+                                            <p class="fw-bold mb-0">{{ achievement.student.name }}</p>
+                                            <p class="text-muted mb-0 small">{{ achievement.student.register_number }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <p class="fw-bold mb-0">{{ achievement.title }}</p>
+                                    <small class="text-muted">{{ achievement.description|truncatechars:50 }}</small>
+                                </td>
+                                <td>
+                                    {% if achievement.category %}
+                                        <span class="badge bg-info text-dark">{{ achievement.category.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ achievement.date|date:"M d, Y" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'achievement_approve' achievement.pk %}" class="btn btn-sm btn-success" title="Approve">
+                                            <i class="fas fa-check"></i> Approve
+                                        </a>
+                                        <a href="{% url 'achievement_reject' achievement.pk %}" class="btn btn-sm btn-danger" title="Reject">
+                                            <i class="fas fa-times"></i> Reject
+                                        </a>
+                                        <a href="{% url 'student_detail' achievement.student.pk %}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">No pending achievements found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user.is_superuser and display_category_management %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-custom">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-tags me-2 text-primary"></i> Category Management</h5>
+                <a href="{% url 'category_create' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Category
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr>
+                                <td><strong>{{ category.name }}</strong></td>
+                                <td>{{ category.description|default:"-" }}</td>
+                                <td>{{ category.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'category_update' category.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'category_delete' category.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">No categories found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+
+{% endblock %}

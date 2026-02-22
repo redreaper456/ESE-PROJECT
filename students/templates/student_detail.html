@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'student_list' %}">Students</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ student.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- AI Performance Score Card -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-custom border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase letter-spacing-2 mb-2" style="opacity: 0.8; letter-spacing: 1px;">AI Performance Score</h6>
+                        <div class="d-flex align-items-baseline">
+                            <h1 class="display-3 fw-bold mb-0">{{ student.calculate_ai_score }}</h1>
+                            <span class="fs-4 ms-2" style="opacity: 0.7;">/ 100</span>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        {% with badge=student.get_performance_badge %}
+                            <span class="badge bg-white text-{{ badge.1 }} fs-4 px-4 py-2 rounded-pill shadow-sm mb-2">
+                                {{ badge.0 }}
+                            </span>
+                        {% endwith %}
+                        <p class="mb-0 mt-2" style="opacity: 0.8;"><i class="fas fa-brain me-2"></i>Dynamically calculated</p>
+                    </div>
+                </div>
+                <div class="progress mt-3" style="height: 6px; background-color: rgba(255,255,255,0.2);">
+                    <div class="progress-bar bg-white" role="progressbar" style="width: {{ student.calculate_ai_score }}%;" aria-valuenow="{{ student.calculate_ai_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Student Information -->
+    <div class="col-md-4 mb-4">
+        <div class="card card-custom h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i> Student Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                        <i class="fas fa-user-graduate fa-3x text-secondary"></i>
+                    </div>
+                    <h4 class="mt-2">{{ student.name }}</h4>
+                    <p class="text-muted">{{ student.register_number }}</p>
+                    {% if student.status == 'Active' %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </div>
+                
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Email:</strong> <span>{{ student.email }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Course:</strong> <span>{{ student.course }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Batch:</strong> <span>{{ student.batch }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Department:</strong> <span>{{ student.department }}</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-footer bg-white">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'student_update' student.pk %}" class="btn btn-warning text-white">
+                        <i class="fas fa-edit me-2"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="col-md-8 mb-4">
+        <div class="card card-custom h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-trophy me-2 text-warning"></i> Achievements</h5>
+                <a href="{% url 'achievement_create_for_student' student.pk %}" class="btn btn-sm btn-success">
+                    <i class="fas fa-plus me-1"></i> Add Achievement
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Proof</th>
+                                {% if user.is_superuser %}
+                                <th>Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for achievement in achievements %}
+                            <tr>
+                                <td>
+                                    <strong>{{ achievement.title }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ achievement.description|truncatechars:50 }}</small>
+                                </td>
+                                <td>
+                                    {% if achievement.category %}
+                                        <span class="badge bg-info text-dark">{{ achievement.category.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Uncategorized</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ achievement.date }}</td>
+                                <td>
+                                    {% if achievement.status == 'Approved' %}
+                                        <span class="badge bg-success">Approved</span>
+                                    {% elif achievement.status == 'Rejected' %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if achievement.proof %}
+                                        <a href="{{ achievement.proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-download"></i> View
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                {% if user.is_superuser %}
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if achievement.status == 'Pending' %}
+                                        <a href="{% url 'achievement_approve' achievement.pk %}" class="btn btn-sm btn-success" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        <a href="{% url 'achievement_reject' achievement.pk %}" class="btn btn-sm btn-danger" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'achievement_update' achievement.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'achievement_delete' achievement.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No achievements recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
